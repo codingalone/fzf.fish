@@ -86,8 +86,10 @@ function _fzf_vi_mode_bindings --description "Emit fzf --bind tokens for a modal
     echo "--bind=d:transform:_fzf_vi_op d $sid"
     echo "--bind=c:transform:_fzf_vi_op c $sid"
 
-    # 5) Return to INSERT mode: i, a, and / all let the user type a query again.
+    # 5) Return to INSERT mode and let the user type a query again.
+    #    i inserts before the cursor (caret unchanged); a appends after it
+    #    (forward-char first, matching vim); / also returns to INSERT.
     echo "--bind=i:$to_insert"
-    echo "--bind=a:$to_insert"
+    echo "--bind=a:forward-char+$to_insert"
     echo "--bind=/:$to_insert"
 end
