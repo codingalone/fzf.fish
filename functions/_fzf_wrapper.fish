@@ -17,5 +17,11 @@ function _fzf_wrapper --description "Prepares some environment variables before 
         set --export FZF_DEFAULT_OPTS '--cycle --layout=reverse --border --height=90% --preview-window=wrap --marker="*"'
     end
 
-    fzf $argv
+    # Collect the modal vi-mode --bind tokens. This emits nothing unless fish
+    # is in vi key-binding mode (and the opt-out var is unset), so non-vi-mode
+    # users get fzf invoked exactly as before. The binds come before $argv so
+    # they form the base and any per-command --bind overrides still win.
+    set -f vi_binds (_fzf_vi_mode_bindings)
+
+    fzf $vi_binds $argv
 end

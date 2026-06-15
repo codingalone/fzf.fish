@@ -110,6 +110,37 @@ fzf_configure_bindings --help
 
 Call `fzf_configure_bindings` in your `config.fish` in order to persist your custom bindings.
 
+### Modal vi-mode interface
+
+If [fish is in vi key-binding mode](https://fishshell.com/docs/current/interactive.html#vi-mode-commands) (i.e. `$fish_key_bindings` is `fish_vi_key_bindings`), every `fzf.fish` search gains a modal, vim-like interface. When fish is in its default/emacs bindings, nothing changes and fzf behaves exactly as before.
+
+fzf starts in **INSERT** mode, so typing filters results just like default fzf. Press <kbd>Esc</kbd> to enter **NORMAL** mode (the border label shows `NORMAL` and the cursor becomes a block, mirroring fish's own vi cursor):
+
+| Key                          | NORMAL-mode action                     |
+| ---------------------------- | -------------------------------------- |
+| <kbd>j</kbd> / <kbd>k</kbd>  | move down / up                         |
+| <kbd>h</kbd> / <kbd>l</kbd>  | move the query cursor left / right     |
+| <kbd>g</kbd> / <kbd>G</kbd>  | jump to first / last result            |
+| <kbd>x</kbd>                 | delete the character after the cursor (backspace at end of line) |
+| <kbd>s</kbd>                 | substitute the character (delete, then INSERT) |
+| <kbd>d</kbd><kbd>d</kbd>     | delete the whole query line            |
+| <kbd>c</kbd><kbd>c</kbd>     | change the whole line (clear query, then INSERT) |
+| <kbd>i</kbd> / <kbd>a</kbd> / <kbd>/</kbd> | return to INSERT mode to type a query |
+| <kbd>q</kbd>                 | abort (close fzf)                      |
+| <kbd>Esc</kbd>               | abort (close fzf)                      |
+
+Unlike default fzf, <kbd>Esc</kbd> in INSERT mode does **not** close fzf; it switches to NORMAL mode. <kbd>Enter</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd> keep their usual fzf behavior in both modes. The cursor is a vertical bar in INSERT mode and a block in NORMAL mode.
+
+`dd` and `cc` are two-key sequences. fzf has no native key chords, so they are emulated by pressing the operator twice within a one-second window (like vim's `timeoutlen`), tracked via a small marker file (`/tmp/fzf_vi_op.<shell-pid>`). This keeps the navigation keys as pure native fzf actions with no per-keystroke process spawn, so scrolling stays responsive.
+
+The modal logic relies on `FZF_INPUT_STATE` and the `disable-search`/`enable-search` actions, so it requires **fzf ≥ 0.54** (developed and tested against 0.72). With an older fzf the bindings are emitted but the mode switch will not work; set `fzf_disable_vi_mode` to opt out.
+
+To opt out of vi-mode even while fish is in vi key bindings, set `fzf_disable_vi_mode` in your `config.fish`:
+
+```fish
+set --global fzf_disable_vi_mode
+```
+
 ### Change fzf options for all commands
 
 fzf supports global default options via the [FZF_DEFAULT_OPTS and FZF_DEFAULT_OPTS_FILE](https://github.com/junegunn/fzf#environment-variables) environment variables. If neither are set, `fzf.fish` sets its own [default opts whenever it executes fzf](functions/_fzf_wrapper.fish).
